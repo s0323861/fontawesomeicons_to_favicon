@@ -52,6 +52,15 @@ $version = "6.x (Custom Data)";
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-53R6K6VDQG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-53R6K6VDQG');
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Font Awesomeのアイコンからファビコン(favicon)を作成するツールです。色、サイズを選択して変換可能です。This online tool is to create favicon files from Font Awesome Icons.">
@@ -216,17 +225,50 @@ $version = "6.x (Custom Data)";
               </div>
 
               <div class="mb-3">
-                <label for="select-size" class="form-label fw-bold">サイズ(size)</label>
-                <select class="form-select" name="size" id="select-size">
-                  <option>16</option>
-                  <option>24</option>
-                  <option selected>32</option>
-                  <option>48</option>
-                  <option>64</option>
-                  <option>96</option>
-                  <option>128</option>
-                  <option>256</option>
-                </select>
+                <span class="form-label fw-bold d-block">サイズ(size)</span>
+                <div id="size-options" class="d-flex flex-wrap">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-16" value="16">
+                    <label class="form-check-label" for="size-16">16</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-24" value="24">
+                    <label class="form-check-label" for="size-24">24</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-32" value="32" checked>
+                    <label class="form-check-label" for="size-32">32</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-48" value="48">
+                    <label class="form-check-label" for="size-48">48</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-64" value="64">
+                    <label class="form-check-label" for="size-64">64</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-96" value="96">
+                    <label class="form-check-label" for="size-96">96</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-128" value="128">
+                    <label class="form-check-label" for="size-128">128</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-256" value="256">
+                    <label class="form-check-label" for="size-256">256</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-512" value="512">
+                    <label class="form-check-label" for="size-512">512</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="size[]" id="size-1024" value="1024">
+                    <label class="form-check-label" for="size-1024">1024</label>
+                  </div>
+                </div>
+                <small class="form-text text-muted">複数選択するとZIP形式でダウンロードします。ICO形式は仕様上256pxまでです。</small>
               </div>
 
               <div class="mb-3">
@@ -310,7 +352,7 @@ document.addEventListener("DOMContentLoaded", function() {
   var invertColors = document.getElementById('invert-colors');
   var iconPreview = document.getElementById('icon-preview');
   var selectFormat = document.getElementById('select-format');
-  var selectSize = document.getElementById('select-size');
+  var sizeOptions = document.getElementById('size-options');
   var htmlCodeBox = document.getElementById('html-code-box');
   var copyCodeBtn = document.getElementById('copy-code-btn');
   var previewNameSpan = document.getElementById('preview-name');
@@ -329,13 +371,26 @@ document.addEventListener("DOMContentLoaded", function() {
   // --- 新設：HTMLコードを動的に生成する関数 ---
   function generateHtmlCode() {
     var format = selectFormat.value;
-    var size = selectSize.value;
+    var sizes = Array.prototype.map.call(
+      sizeOptions.querySelectorAll('input[name="size[]"]:checked'),
+      function(input) { return input.value; }
+    );
+    var selectedIcon = document.querySelector('input[name="btn"]:checked');
+    var iconName = selectedIcon ? selectedIcon.value : 'favicon';
     var code = "";
 
-    if (format === "ico") {
-      code = '<link rel="shortcut icon" href="./favicon.ico">';
-    } else {
-      code = '<link rel="icon" type="image/png" sizes="' + size + 'x' + size + '" href="./favicon-' + size + 'x' + size + '.png">';
+    if (sizes.length === 1) {
+      if (format === "ico") {
+        code = '<link rel="shortcut icon" href="./' + iconName + '.ico">';
+      } else {
+        code = '<link rel="icon" type="image/png" sizes="' + sizes[0] + 'x' + sizes[0] + '" href="./' + iconName + '.png">';
+      }
+    } else if (sizes.length > 1) {
+      code = sizes.map(function(size) {
+        var extension = format === "ico" ? "x-icon" : "png";
+        var fileName = iconName + '-' + size + 'x' + size + '.' + format;
+        return '<link rel="icon" type="image/' + extension + '" sizes="' + size + 'x' + size + '" href="./' + fileName + '">';
+      }).join('\n');
     }
     htmlCodeBox.textContent = code;
   }
@@ -355,9 +410,29 @@ document.addEventListener("DOMContentLoaded", function() {
 
   invertColors.addEventListener('change', syncPreviewColor);
 
+  // ICOでは256pxを超えるサイズを選べないようにする
+  function updateSizeOptions() {
+    var icoSelected = selectFormat.value === 'ico';
+    Array.prototype.forEach.call(sizeOptions.querySelectorAll('input[name="size[]"]'), function(input) {
+      if (parseInt(input.value, 10) > 256) {
+        input.disabled = icoSelected;
+        if (icoSelected) {
+          input.checked = false;
+        }
+      }
+    });
+    generateHtmlCode();
+  }
+
   // フォーマットやサイズが変わったらHTMLコードを再生成
-  selectFormat.addEventListener('change', generateHtmlCode);
-  selectSize.addEventListener('change', generateHtmlCode);
+  selectFormat.addEventListener('change', updateSizeOptions);
+  sizeOptions.addEventListener('change', generateHtmlCode);
+  document.querySelector('form').addEventListener('submit', function(event) {
+    if (sizeOptions.querySelectorAll('input[name="size[]"]:checked').length === 0) {
+      event.preventDefault();
+      alert('サイズを1つ以上選択してください。');
+    }
+  });
 
   // リアルタイムアイコンプレビュー
   function updatePreview() {
@@ -376,6 +451,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
   document.getElementById('fa').addEventListener('change', function() {
     updatePreview();
+    generateHtmlCode();
   });
 
   // --- 新設：コピーボタンの処理 ---
@@ -401,7 +477,7 @@ document.addEventListener("DOMContentLoaded", function() {
   // 初期読み込み時の各種反映
   updatePreview();
   syncPreviewColor();
-  generateHtmlCode();
+  updateSizeOptions();
 });
 
 // アイコン検索機能
